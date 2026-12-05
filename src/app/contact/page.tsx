@@ -7,7 +7,7 @@ export const metadata = {
 }
 
 export default function ContactPage() {
-  const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '917415562532'
+  const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '917036524831').replace(/\D/g, '') || '917036524831'
   const SUPPORT_EMAIL = 'support@aivideobootcamp.in'
 
   return (
@@ -38,7 +38,7 @@ export default function ContactPage() {
             Contact Student Support
           </h1>
           <p className="mt-2 text-sm text-slate-500">
-            Have questions about the bootcamp, Razorpay payment, or LMS course access? Our Indian support desk is available 7 days a week.
+            Have questions about the bootcamp, UPI payment, or LMS course access? Our Indian support desk is available 7 days a week.
           </p>
         </div>
 

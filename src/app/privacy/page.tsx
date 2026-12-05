@@ -41,7 +41,7 @@ export default function PrivacyPage() {
           <div>
             <h2 className="font-['Sora'] text-lg font-bold text-slate-900 mb-1.5">1. Information We Collect</h2>
             <p>
-              When you enroll, we collect your name, email address, WhatsApp number, and payment transaction references. We do not store or process your credit/debit card numbers or bank credentials directly; all payments are processed through RBI-authorized payment aggregators (Razorpay).
+              When you enroll, we collect your name, email address, WhatsApp number, and payment transaction references / UPI screenshots. We do not store or process your credit/debit card numbers, UPI PINs, or bank credentials directly.
             </p>
           </div>
 

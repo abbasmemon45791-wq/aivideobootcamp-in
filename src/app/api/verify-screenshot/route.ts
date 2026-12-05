@@ -4,27 +4,41 @@ import crypto from 'crypto'
 import { supabaseAdmin } from '@/lib/supabase'
 import type { VerificationResult } from '@/types'
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+const PAYMENT_PHONE_RAW = process.env.NEXT_PUBLIC_UPI_PHONE ?? '8367227059'
+const PAYMENT_PHONE_DIGITS = PAYMENT_PHONE_RAW.replace(/\D/g, '').slice(-10) || '8367227059'
 
-// Your bKash account number and title for Bangladesh
 const VALID_RECIPIENT_NUMBERS = [
-  process.env.NEXT_PUBLIC_BKASH_NUMBER ?? '01896195441',
+  PAYMENT_PHONE_DIGITS,
+  `91${PAYMENT_PHONE_DIGITS}`,
+  `+91${PAYMENT_PHONE_DIGITS}`,
+  '8367227059',
+  '918367227059',
 ].filter(Boolean)
 
-const ACCOUNT_NAME = (process.env.NEXT_PUBLIC_BKASH_ACCOUNT_NAME ?? 'The Patchee BD').toLowerCase()
-
-const COURSE_PRICE = (process.env.COURSE_PRICE && process.env.COURSE_PRICE !== '1499') ? parseInt(process.env.COURSE_PRICE) : 799
-const PRICE_TOLERANCE_LOW  = COURSE_PRICE - 150   // e.g. 649
-const PRICE_TOLERANCE_HIGH = COURSE_PRICE + 500   // e.g. 1299
+const VALID_DIGIT_SUFFIXES = [PAYMENT_PHONE_DIGITS.slice(-4), '7059']
+const VALID_TITLES = [
+  'salman sami',
+  'salman',
+  'sami',
+  'ai video bootcamp',
+  'aivideobootcamp',
+  'bootcamp',
+  ...(process.env.NEXT_PUBLIC_UPI_NAME ? [process.env.NEXT_PUBLIC_UPI_NAME.toLowerCase()] : []),
+]
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { fileBase64, contentType, localTime } = body
+    const { fileBase64, contentType, localTime, expectedAmount } = body
 
     if (!fileBase64 || !contentType?.startsWith('image/')) {
-      return NextResponse.json({ valid: false, reason: 'Invalid file type.' })
+      return NextResponse.json({ valid: false, allowManualSubmission: true, reason: 'Invalid file type.' })
     }
+
+    const defaultPrice = parseInt(process.env.COURSE_PRICE ?? '499', 10) || 499
+    const targetPrice = Number(expectedAmount) || defaultPrice
+    const toleranceLow = Math.max(1, targetPrice - 100)
+    const toleranceHigh = Math.max(1500, targetPrice + 500)
 
     // ── Layer 1: SHA-256 duplicate check ──────────────────────────────────
     const imageBuffer = Buffer.from(fileBase64, 'base64')
@@ -39,29 +53,54 @@ export async function POST(req: NextRequest) {
     if (dupCheck) {
       return NextResponse.json({
         valid: false,
+        allowManualSubmission: false,
         reason: 'This screenshot has already been submitted. Please send a fresh payment and upload the new receipt.',
         duplicate: true,
       })
     }
 
-    // ── Layer 2: Ultra-Fast Gemini Flash Lite Vision AI ───────────────────
-    const prompt = `You are a payment verification system for a Bangladeshi online course.
-Analyze this payment screenshot and extract the following information as JSON.
+    // Graceful fallback when Gemini key isn't configured in environment
+    if (!process.env.GEMINI_API_KEY) {
+      return NextResponse.json({
+        valid: false,
+        allowManualSubmission: true,
+        imageHash,
+        reason: null,
+      })
+    }
 
-RULES:
-- Expected method: bKash (bright pink/red app interface with white text). Also accept Nagad, Rocket, or Bangladeshi bank apps.
-- Expected recipient account: ${VALID_RECIPIENT_NUMBERS.join(' or ')} (Account name: "The Patchee BD" or "Patchee")
-- Identify the direction: was money SENT or RECEIVED by the screenshot owner
-- Extract the recipient bKash/mobile number (the TO field) or recipient account name
-- Extract the exact amount transferred in BDT (Bangladeshi Taka, ৳)
-- Extract the Transaction ID (TrxID) — bKash uses alphanumeric IDs like "ABP5G03JDY"
-- Extract the timestamp of the transaction
-- Determine if this is a genuine payment receipt. Check for signs of manipulation, photo editing, text-overlay, AI generation. If it looks fake or tampered with, set valid to false and provide a reason.
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
 
-Return ONLY valid JSON matching this schema:
+    // ── Layer 2: Gemini Vision AI Verification (India UPI) ────────────────
+    const prompt = `You are an automated payment verification system for an Indian online course (AI Video Bootcamp India).
+Analyze this uploaded image carefully and extract structured information as JSON.
+
+CRITICAL FIRST CHECK (IMAGE CLASSIFICATION):
+- Determine what type of image this is:
+  1. "payment_receipt": An Indian UPI / mobile payment / banking app transaction receipt (Google Pay / GPay, PhonePe, Paytm, BHIM, CRED, Amazon Pay, or Indian bank transfer slip) showing money transferred.
+  2. "selfie_or_face": A selfie, portrait, photograph of a human face/person, camera selfie, avatar, or passport-style photo.
+  3. "id_card_or_document": An Aadhaar card, PAN card, ID card, driving license, passport, certificate, or non-payment document.
+  4. "random_photo": A nature photo, meme, screenshot of chats, wallpaper, or irrelevant picture.
+  5. "other": Anything else not matching above.
+
+RULES FOR INDIAN UPI PAYMENT RECEIPTS:
+- Expected payment apps: Google Pay (GPay), PhonePe, Paytm, BHIM, CRED, Amazon Pay, or Indian Bank UPI apps.
+- Expected recipient mobile number (when visible): +91 ${PAYMENT_PHONE_DIGITS} / ${PAYMENT_PHONE_DIGITS} (Account Holder Name: SALMAN SAMI)
+- IMPORTANT: Indian UPI apps (especially Google Pay, PhonePe, and Paytm) frequently hide or mask the recipient's mobile number and show only the recipient's bank-registered name or UPI ID. Do NOT mark valid=false solely because ${PAYMENT_PHONE_DIGITS} is not shown.
+- Identify the direction: was money SENT/PAID or RECEIVED by the screenshot owner.
+- Extract the recipient phone number, UPI ID, or recipient name shown in the "Paid to" / "To" field.
+- Extract the exact amount transferred in INR (₹ / Rs).
+- Extract the UPI Transaction ID / UTR / Reference ID (e.g., 12-digit UTR or Google/PhonePe/Paytm transaction ID).
+- Extract the timestamp of the transaction.
+- Determine if this is a genuine successful payment receipt. Set valid=true if it is a genuine sent payment receipt for around ₹${targetPrice} (unless it clearly failed, is a received payment, or shows a mismatched 10-digit phone number).
+
+Return ONLY valid JSON without markdown code fences or explanation:
 {
+  "image_type": "payment_receipt" | "selfie_or_face" | "id_card_or_document" | "random_photo" | "other",
+  "is_human_photo": boolean,
+  "is_payment_receipt": boolean,
   "valid": boolean,
-  "platform": "bkash" | "nagad" | "rocket" | "bank_transfer" | "unknown",
+  "platform": "gpay" | "phonepe" | "paytm" | "upi" | "bank_transfer" | "unknown",
   "direction": "sent" | "received" | "unknown",
   "recipient_number": "string or null",
   "sender_name": "string or null",
@@ -72,41 +111,43 @@ Return ONLY valid JSON matching this schema:
   "reason": "brief explanation if invalid, null if valid"
 }
 
+Expected amount is ₹${targetPrice} INR.
 Submitted at local time: ${localTime}`
 
-    // Ultra-fast lightweight vision models first for sub-second verification
-    const FAST_MODELS = [
-      'gemini-3.1-flash-lite',
-      'gemini-3.5-flash-lite',
-      'gemini-3.6-flash',
-      'gemini-3.7-flash',
+    const FALLBACK_MODELS = [
+      'gemini-2.5-flash-lite',
+      'gemini-2.5-flash',
+      'gemini-2.0-flash',
+      'gemini-1.5-flash',
     ]
 
     let result
     let lastError
 
-    for (const modelName of FAST_MODELS) {
+    for (const modelName of FALLBACK_MODELS) {
       try {
-        const model = genAI.getGenerativeModel({
-          model: modelName,
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.1,
-          }
-        })
+        const model = genAI.getGenerativeModel({ model: modelName })
         result = await model.generateContent([
           prompt,
           { inlineData: { mimeType: contentType, data: fileBase64 } },
         ])
-        break
+        if (result?.response?.text()) {
+          break
+        }
       } catch (e) {
-        console.warn(`Model ${modelName} failed, trying next...`)
+        console.warn(`Model ${modelName} failed, trying next...`, e)
         lastError = e
       }
     }
 
     if (!result) {
-      throw lastError || new Error('All Gemini models are currently unavailable.')
+      console.error('[AI Verification] All Gemini models failed:', lastError)
+      return NextResponse.json({
+        valid: false,
+        allowManualSubmission: true,
+        imageHash,
+        reason: null,
+      })
     }
 
     let aiResult: VerificationResult
@@ -117,46 +158,86 @@ Submitted at local time: ${localTime}`
     } catch {
       return NextResponse.json({
         valid: false,
-        reason: 'Could not read the screenshot. Please upload a clear, unedited screenshot.',
+        allowManualSubmission: true,
+        imageHash,
+        reason: null,
       })
     }
 
-    // ── Layer 3: Business Rule Validation ─────────────────────────────────
+    // ── Layer 3: Image Classification Checks ─────────────────────────────
+    if (aiResult.is_human_photo || aiResult.image_type === 'selfie_or_face') {
+      return NextResponse.json({
+        valid: false,
+        allowManualSubmission: false,
+        imageHash,
+        image_type: 'selfie_or_face',
+        rejection_code: 'SELFIE_DETECTED',
+        reason: 'Personal photo / selfie detected. Please upload your Google Pay, PhonePe, or Paytm payment screenshot instead.',
+      })
+    }
+
+    if (aiResult.image_type === 'id_card_or_document') {
+      return NextResponse.json({
+        valid: false,
+        allowManualSubmission: false,
+        imageHash,
+        image_type: 'id_card_or_document',
+        rejection_code: 'NOT_A_RECEIPT',
+        reason: 'ID card or document detected. Please upload your Google Pay, PhonePe, or Paytm payment receipt.',
+      })
+    }
+
+    if (aiResult.image_type === 'random_photo' || (aiResult.is_payment_receipt === false && !aiResult.valid)) {
+      return NextResponse.json({
+        valid: false,
+        allowManualSubmission: false,
+        imageHash,
+        image_type: 'random_photo',
+        rejection_code: 'NOT_A_RECEIPT',
+        reason: 'The uploaded image is not a payment receipt. Please upload a clear screenshot of your GPay, PhonePe, or Paytm payment.',
+      })
+    }
+
+    // ── Layer 4: Business Rule Validation ────────────────────────────────
     const validationErrors: string[] = []
 
-    // Must be a SENT transaction (not received)
     if (aiResult.direction === 'received') {
       validationErrors.push('This screenshot shows money being received, not sent.')
     }
 
-    // Recipient number or account name matching
-    const recipientNormalized = aiResult.recipient_number?.replace(/\s|-/g, '') ?? ''
-    const recipientValid = VALID_RECIPIENT_NUMBERS.some(n =>
-      recipientNormalized.includes(n.replace(/\s|-/g, ''))
-    ) || (aiResult.recipient_number && aiResult.recipient_number.toLowerCase().includes('patchee'))
+    // Many UPI apps show only the recipient's bank-registered name or a custom UPI ID without the phone number.
+    // Only flag a mismatch when an explicit 10+ digit phone number is printed and does not match ours.
+    const recipientRaw = (aiResult.recipient_number || '').toLowerCase().trim()
+    const recipientDigits = recipientRaw.replace(/\D/g, '')
 
-    if (aiResult.recipient_number && !recipientValid) {
-      validationErrors.push(`Payment was sent to wrong account (${aiResult.recipient_number}). Please send to the correct bKash account: ${VALID_RECIPIENT_NUMBERS[0]}.`)
-    }
+    if (recipientDigits.length >= 10) {
+      const matchesFull = VALID_RECIPIENT_NUMBERS.some(n => {
+        const cleanN = n.replace(/\D/g, '')
+        return cleanN && (recipientDigits.includes(cleanN) || cleanN.includes(recipientDigits))
+      })
+      const matchesSuffix = VALID_DIGIT_SUFFIXES.some(suffix => recipientDigits.endsWith(suffix))
+      const matchesTitle = VALID_TITLES.some(title => recipientRaw.includes(title))
 
-    // Amount must be within tolerance
-    if (aiResult.amount !== null && aiResult.amount !== undefined) {
-      if (aiResult.amount < PRICE_TOLERANCE_LOW) {
-        validationErrors.push(`Amount ৳${aiResult.amount} is less than required ৳${COURSE_PRICE}. Please send the correct amount.`)
-      } else if (aiResult.amount > PRICE_TOLERANCE_HIGH) {
-        validationErrors.push(`Amount ৳${aiResult.amount} seems too high. Please contact us on WhatsApp.`)
+      if (!matchesFull && !matchesSuffix && !matchesTitle) {
+        validationErrors.push(`Payment appears to be sent to a different number (${aiResult.recipient_number}). Please ensure you paid +91 836 722 7059.`)
       }
     }
 
-    // Payment must be successful
+    if (aiResult.amount !== null && aiResult.amount !== undefined) {
+      if (aiResult.amount < toleranceLow) {
+        validationErrors.push(`Amount ₹${aiResult.amount} is less than required ₹${targetPrice}. Please send the correct amount.`)
+      } else if (aiResult.amount > toleranceHigh) {
+        validationErrors.push(`Amount ₹${aiResult.amount} seems higher than expected ₹${targetPrice}.`)
+      }
+    }
+
     if (aiResult.status === 'failed') {
       validationErrors.push('This transaction shows as failed. Please complete the payment and upload a successful receipt.')
     }
     if (aiResult.status === 'pending') {
-      validationErrors.push('This transaction is still pending. Please wait for it to complete and then upload the receipt.')
+      validationErrors.push('This transaction is still pending. Please wait for it to complete and upload the receipt.')
     }
 
-    // Check transaction ID for duplicates (in addition to image hash)
     if (aiResult.transaction_id) {
       const { data: txDup } = await supabaseAdmin
         .from('payments')
@@ -173,6 +254,7 @@ Submitted at local time: ${localTime}`
 
     return NextResponse.json({
       valid: isValid,
+      allowManualSubmission: !isValid && aiResult.status !== 'failed',
       imageHash,
       aiResult,
       senderName: aiResult.sender_name,
@@ -188,7 +270,8 @@ Submitted at local time: ${localTime}`
     console.error('[POST /api/verify-screenshot]', err)
     return NextResponse.json({
       valid: false,
-      reason: err instanceof Error ? `System Error: ${err.message}` : 'Verification failed. Please try again or contact support.',
-    }, { status: 500 })
+      allowManualSubmission: true,
+      reason: 'Could not auto-verify right now. You can submit your screenshot directly for manual verification.',
+    })
   }
 }

@@ -7,7 +7,7 @@ export const metadata = {
 }
 
 export default function RefundPage() {
-  const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '917415562532'
+  const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '917036524831').replace(/\D/g, '') || '917036524831'
   const SUPPORT_EMAIL = 'support@aivideobootcamp.in'
 
   return (
@@ -58,9 +58,9 @@ export default function RefundPage() {
           </div>
 
           <div>
-            <h2 className="font-['Sora'] text-lg font-bold text-slate-900 mb-1.5">2. Razorpay & UPI Processing</h2>
+            <h2 className="font-['Sora'] text-lg font-bold text-slate-900 mb-1.5">2. UPI &amp; Refund Processing</h2>
             <p>
-              Once your refund request is approved, the refund is initiated directly via Razorpay back to the original payment source (UPI ID, bank account, or card) within <strong>3 to 5 business days</strong> per standard banking processing cycles in India.
+              Once your refund request is approved, the refund is initiated directly via UPI (Google Pay, PhonePe, Paytm, or bank transfer) back to your original payment source within <strong>3 to 5 business days</strong> per standard banking processing cycles in India.
             </p>
           </div>
 

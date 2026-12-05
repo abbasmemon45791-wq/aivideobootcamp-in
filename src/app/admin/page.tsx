@@ -168,7 +168,7 @@ function LeadRow({ lead, token, onUpdate, isSelected, onToggleSelect }: { lead: 
       markAccessSent()
     }
     const formattedWa = formatWhatsAppNumber(lead.whatsapp)
-    window.open(`https://wa.me/${formattedWa}?text=${encodeURIComponent(`Hi ${lead.name},\n\nYour payment for the AI Video Bootcamp (Bangladesh) has been verified! 🎉\n\nHere is your course access link:\nhttps://your-lms-link.com\n\nHappy learning!`)}`, '_blank')
+    window.open(`https://wa.me/${formattedWa}?text=${encodeURIComponent(`Hi ${lead.name},\n\nYour payment for the AI Video Bootcamp India has been verified! 🎉\n\nHere is your course access link:\nhttps://skool.com/ai-bootcamp-india\n\nHappy learning!`)}`, '_blank')
   }
 
   const uaInfo = parseUA(lead.user_agent)
@@ -477,7 +477,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
             <div className="grid h-9 w-9 place-items-center rounded-xl font-bold text-sm text-white gradient-brand">AI</div>
             <div>
               <div className="text-sm font-bold text-slate-900">Admin Dashboard</div>
-              <div className="text-[11px] font-semibold text-blue-600">AI Video Bootcamp India (₹499 • Razorpay & UPI)</div>
+              <div className="text-[11px] font-semibold text-blue-600">AI Video Bootcamp India (₹499 • GPay / PhonePe / Paytm UPI)</div>
             </div>
           </div>
           <div className="flex items-center gap-2">

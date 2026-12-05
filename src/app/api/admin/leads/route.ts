@@ -150,3 +150,5 @@ export async function PATCH(req: NextRequest) {
 
   return NextResponse.json({ success: true, status: newLeadStatus })
 }
+
+export { PATCH as POST }

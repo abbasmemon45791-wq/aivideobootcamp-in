@@ -15,7 +15,7 @@ import { trackMetaButtonClick } from '@/lib/meta-tracking'
 const ENROLLED = 1248
 const PRICE = 499
 const ORIGINAL_PRICE = 2999
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '917415562532'
+const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '917036524831').replace(/\D/g, '') || '917036524831'
 const SUPPORT_EMAIL = 'support@aivideobootcamp.in'
 
 const MODULES = [
@@ -113,11 +113,11 @@ const REVIEWS = [
 const FAQS = [
   {
     q: 'How will I receive access to the course after payment?',
-    a: 'Instant access! Immediately upon completing your payment via Razorpay (UPI, GPay, PhonePe, Cards, NetBanking), you receive LMS login credentials on your screen, via WhatsApp, and by email. You can start watching right away.'
+    a: 'Fast access! Immediately after sending ₹499 via Google Pay, PhonePe, or Paytm and uploading your payment screenshot, our team verifies your receipt and sends your LMS login credentials on WhatsApp and email.'
   },
   {
     q: 'Can I pay via UPI (Google Pay, PhonePe, Paytm)?',
-    a: 'Yes, absolutely! Our checkout is powered by Razorpay and supports all Indian UPI apps (Google Pay, PhonePe, Paytm, CRED, BHIM), all Debit/Credit Cards, and NetBanking across all Indian banks.'
+    a: 'Yes, absolutely! You can pay directly using Google Pay, PhonePe, or Paytm to our official number (+91 836 722 7059) and upload your payment screenshot right on the checkout page.'
   },
   {
     q: 'Is this course suitable for complete beginners?',
@@ -392,7 +392,7 @@ export default function HomePage() {
         <span className="inline-flex items-center gap-1.5">
           <Sparkles className="h-3.5 w-3.5 text-amber-300" />
           <span>Special India Launch Offer: Flat 83% OFF — Only ₹{PRICE} Today</span>
-          <span className="hidden sm:inline">(Instant Razorpay / UPI Access)</span>
+          <span className="hidden sm:inline">(GPay / PhonePe / Paytm UPI)</span>
         </span>
       </div>
 
@@ -426,7 +426,7 @@ export default function HomePage() {
       {/* ── Hero Section ── */}
       <section id="top" className="hero-bg relative overflow-hidden dot-grid">
         <div className="mx-auto max-w-6xl px-4 pb-8 pt-8 text-center sm:px-6 sm:pb-12 sm:pt-14 md:pt-16">
-          
+
           <span className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-blue-700 shadow-xs backdrop-blur">
             <Sparkles className="h-3.5 w-3.5 text-blue-600" /> Practical AI Video & Content Creation Course • 10 Modules
           </span>
@@ -458,7 +458,7 @@ export default function HomePage() {
 
           {/* Trust badges */}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-600 sm:text-sm">
-            {['100% Money-back guarantee', 'Lifetime access & updates', 'Instant UPI / Razorpay Checkout'].map(t => (
+            {['100% Money-back guarantee', 'Lifetime access & updates', 'Google Pay / PhonePe / Paytm UPI'].map(t => (
               <span key={t} className="inline-flex items-center gap-1.5 font-medium">
                 <CheckCircle className="h-4 w-4 text-emerald-600" /> {t}
               </span>
@@ -690,7 +690,7 @@ export default function HomePage() {
               </Link>
 
               <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500">
-                <Lock className="h-3.5 w-3.5 text-emerald-600" /> Secure 256-Bit Razorpay Checkout (UPI, Cards, NetBanking)
+                <Lock className="h-3.5 w-3.5 text-emerald-600" /> Secure UPI Checkout (Google Pay, PhonePe, Paytm)
               </p>
 
               {/* Course Features Grid */}

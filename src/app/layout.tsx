@@ -26,11 +26,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${sora.variable} ${jakarta.variable}`}>
       <body className="font-['Plus_Jakarta_Sans',Inter,sans-serif] antialiased bg-[#fafafa] text-slate-900">
-        {/* Razorpay Checkout Script */}
-        <Script
-          src="https://checkout.razorpay.com/v1/checkout.js"
-          strategy="lazyOnload"
-        />
+        {/* Razorpay Checkout Script hidden while direct UPI payment is active */}
+        {process.env.NEXT_PUBLIC_RAZORPAY_ENABLED === 'true' && (
+          <Script
+            src="https://checkout.razorpay.com/v1/checkout.js"
+            strategy="lazyOnload"
+          />
+        )}
 
         {/* Meta Pixel (Dual-Pixel: Primary & Secondary / Backup) */}
         <Script id="meta-pixel" strategy="afterInteractive">
@@ -43,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             t.src=v;s=b.getElementsByTagName(e)[0];
             s.parentNode.insertBefore(t,s)}(window, document,'script',
             'https://connect.facebook.net/en_US/fbevents.js');
-            ${process.env.NEXT_PUBLIC_FB_PIXEL_ID ? `fbq('init', '${process.env.NEXT_PUBLIC_FB_PIXEL_ID}');` : ''}
+            fbq('init', '${process.env.NEXT_PUBLIC_FB_PIXEL_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID || '4695838164070025'}');
             ${process.env.NEXT_PUBLIC_FB_PIXEL_ID_2 ? `fbq('init', '${process.env.NEXT_PUBLIC_FB_PIXEL_ID_2}');` : ''}
             fbq('track', 'PageView');
           `}

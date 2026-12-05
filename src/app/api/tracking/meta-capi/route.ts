@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
     }
 
     const PIXEL_1 = {
-      id: process.env.NEXT_PUBLIC_META_PIXEL_ID || process.env.NEXT_PUBLIC_FB_PIXEL_ID || '2170349516868440',
+      id: process.env.NEXT_PUBLIC_META_PIXEL_ID || process.env.NEXT_PUBLIC_FB_PIXEL_ID || '4695838164070025',
       token: process.env.META_ACCESS_TOKEN || '',
     }
 

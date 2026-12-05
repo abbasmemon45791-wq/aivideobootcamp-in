@@ -40,14 +40,16 @@ export interface LeadWithPayment extends Lead {
 
 export interface VerificationResult {
   valid: boolean
+  image_type?: 'payment_receipt' | 'selfie_or_face' | 'id_card_or_document' | 'random_photo' | 'other'
+  is_human_photo?: boolean
+  is_payment_receipt?: boolean
   recipient_number?: string
   amount?: number
   transaction_id?: string
   sender_name?: string
   direction?: 'sent' | 'received' | 'unknown'
   status?: string
-  // bkash added for Bangladesh site
-  platform?: 'bkash' | 'nagad' | 'rocket' | 'bank_transfer' | 'unknown'
+  platform?: 'gpay' | 'phonepe' | 'paytm' | 'upi' | 'bkash' | 'nagad' | 'rocket' | 'bank_transfer' | 'unknown'
   date_time?: string
   reason?: string
 }
