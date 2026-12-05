@@ -106,7 +106,7 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
           <Lock className="h-6 w-6" />
         </div>
         <h1 className="text-center text-xl font-bold text-slate-900">Admin Access</h1>
-        <p className="mt-1 text-center text-sm text-slate-400">AI Bootcamp Bangladesh</p>
+        <p className="mt-1 text-center text-sm text-slate-400">AI Video Bootcamp India</p>
         <form onSubmit={submit} className="mt-6 space-y-3">
           <input type="password" value={pw} onChange={e => setPw(e.target.value)}
             placeholder="Admin password" required autoFocus
@@ -364,9 +364,11 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [bulkLoading, setBulkLoading] = useState<'approve'|'reject'|'delete'|null>(null)
 
+  const siteName = process.env.NEXT_PUBLIC_SITE_NAME || 'techpulse-in'
+
   const load = useCallback(async (isSilent = false) => {
     if (!isSilent) setLoading(true)
-    const params = new URLSearchParams({ page: String(page), site: 'techpulse-bd' })
+    const params = new URLSearchParams({ page: String(page), site: siteName })
     if (filter) params.set('status', filter)
     if (selectedSource && selectedSource !== 'all') params.set('source', selectedSource)
     if (search) params.set('search', search)
@@ -382,7 +384,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
       setTotal(data.total ?? 0)
 
       // Load Funnel Stats
-      const funnelParams = new URLSearchParams({ site: 'techpulse-bd' })
+      const funnelParams = new URLSearchParams({ site: siteName })
       if (selectedSource && selectedSource !== 'all') funnelParams.set('source', selectedSource)
       if (startDate) funnelParams.set('startDate', startDate)
       if (endDate) funnelParams.set('endDate', endDate)
