@@ -357,7 +357,7 @@ function BonusesBar() {
         {[
           '200+ Production-Ready AI Prompts (Midjourney & Flux)',
           'Legal Workflows to Access Paid AI Tools for Free',
-          'Indian Freelancer Invoicing & Payment Setup Guide (Razorpay, Stripe, Wise)',
+          'Indian Freelancer Invoicing & Payment Setup Guide (UPI, Stripe, Wise)',
           'High-Converting Brand Cold Outreach Email Templates',
           'Private Creator Community Access & Lifetime Video Updates'
         ].map((bonus, i) => (
@@ -763,7 +763,7 @@ export default function HomePage() {
           <strong>Educational Disclaimer:</strong> AI Video Bootcamp India is a digital educational training program. Results depend entirely on individual practice, dedication, skill execution, and client market conditions. We make no guarantees of specific income, earnings, or financial results. See our <Link href="/terms" className="underline hover:text-slate-700">Terms of Service</Link>, <Link href="/privacy" className="underline hover:text-slate-700">Privacy Policy</Link>, and <Link href="/refund" className="underline hover:text-slate-700">Refund Policy</Link>.
         </p>
         <p className="mx-auto max-w-4xl text-center text-[10px] leading-relaxed text-slate-400">
-          <strong>Trademark Notice:</strong> All product names, logos, and brands (including Midjourney, ElevenLabs, Runway, Kling, Suno, CapCut, Razorpay) are property of their respective owners. AI Video Bootcamp India is an independent educational course and is not affiliated with or endorsed by these platforms.
+          <strong>Trademark Notice:</strong> All product names, logos, and brands (including Midjourney, ElevenLabs, Runway, Kling, Suno, CapCut) are property of their respective owners. AI Video Bootcamp India is an independent educational course and is not affiliated with or endorsed by these platforms.
         </p>
       </div>
 

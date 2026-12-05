@@ -26,14 +26,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${sora.variable} ${jakarta.variable}`}>
       <body className="font-['Plus_Jakarta_Sans',Inter,sans-serif] antialiased bg-[#fafafa] text-slate-900">
-        {/* Razorpay Checkout Script hidden while direct UPI payment is active */}
-        {process.env.NEXT_PUBLIC_RAZORPAY_ENABLED === 'true' && (
-          <Script
-            src="https://checkout.razorpay.com/v1/checkout.js"
-            strategy="lazyOnload"
-          />
-        )}
-
         {/* Meta Pixel (Dual-Pixel: Primary & Secondary / Backup) */}
         <Script id="meta-pixel" strategy="afterInteractive">
           {`

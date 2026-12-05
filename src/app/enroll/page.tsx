@@ -397,7 +397,6 @@ function Step1Form({
 }
 
 // ─── Step 2: Direct Indian UPI Payment (GPay / PhonePe / Paytm) ──────────────
-// Razorpay is hidden for now in favor of direct UPI transfer to +91 836 722 7059.
 function Step2Payment({
   userData,
   onBack,
